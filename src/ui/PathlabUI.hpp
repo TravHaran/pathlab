@@ -39,6 +39,10 @@ enum class PathlabPlannerStatus{
     SetStart,
     SetGoal,
     Ready,
+    RRTStub,
+    InvalidInput,
+    InvalidTree,
+    BudgetExhausted,
     NoPath,
     PathFound
 };
@@ -83,6 +87,8 @@ struct PathlabUIData{
     bool canRunPlanner = false;
 
     std::size_t obstacleCount = 0;
+    bool isRRT = false;
+    std::size_t iterations = 0;
     std::size_t graphNodeCount = 0;
     std::size_t graphEdgeCount = 0;
 

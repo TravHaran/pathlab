@@ -9,6 +9,12 @@ interactive visualizer.
 For detailed implementation status, conventions, and milestones, see
 [PROJECT_STATE.md](PROJECT_STATE.md).
 
+## RRT workbench
+
+The [RRT guide](docs/RRT.md) covers the C++ entry point, test cases and tree
+playback. The interface is connected to the GUI. The solver is a stub.
+Run `./test.sh --core` to work without SFML.
+
 ## PATHLAB in action
 
 ![PATHLAB interactive planner showing a visibility graph, planner selection,

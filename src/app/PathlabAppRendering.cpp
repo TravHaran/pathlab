@@ -534,8 +534,10 @@ void PathlabApp::rebuildPlanningRenderCache(){
         );
     }
 
-    for(const GraphNode& node : graph.nodes){
-        appendFilledCircle(visibilityNodeVertices, node.position, 2.5f, nodeColor);
+    if (selectedPlanner != PlannerType::RRT) {
+        for (const GraphNode& node : graph.nodes) {
+            appendFilledCircle(visibilityNodeVertices, node.position, 2.5f, nodeColor);
+        }
     }
 
     const sf::Color pathColor{250, 204, 21};
@@ -615,8 +617,8 @@ void PathlabApp::rebuildPlaybackHighlightCache(){
         result.expandedNodeOrder.size();
 
     if(playbackIndex >= expansionCount){
-        if(graph.nodes.size() > 1){
-            const Point& goalPosition = graph.nodes[1].position;
+        if(!result.path.empty()){
+            const Point& goalPosition = graph.nodes[result.path.back()].position;
 
             appendFilledCircle(
                 goalReachedVertices,

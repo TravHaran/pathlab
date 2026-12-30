@@ -3,12 +3,16 @@
 set -e
 
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
-BUILD_DIR="$PROJECT_ROOT/build"
+case "${1:-}" in
+    "") BUILD_DIR="$PROJECT_ROOT/build"; GUI=ON ;;
+    --core) BUILD_DIR="$PROJECT_ROOT/build-core"; GUI=OFF ;;
+    *) echo "Usage: ./test.sh [--core]" >&2; exit 2 ;;
+esac
 
 cmake \
     -S "$PROJECT_ROOT" \
     -B "$BUILD_DIR" \
-    -DCMAKE_BUILD_TYPE=Debug
+    -DPATHLAB_BUILD_GUI="$GUI" -DCMAKE_BUILD_TYPE=Debug
 
 cmake --build "$BUILD_DIR"
 

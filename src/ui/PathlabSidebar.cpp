@@ -307,15 +307,15 @@ void draw(sf::RenderWindow& w,const sf::Font& f,const PathlabUIData& d){
             label(w,f,"Applied on next Run Planner",bx,by+101.f,10,MUTED);
         }else if(i==2){
             checkRow(w,f,bx,by+9.f,"Obstacles",d.showObstacles,d.hasObstacles);
-            checkRow(w,f,bx,by+40.f,"Visibility Graph",
+            checkRow(w,f,bx,by+40.f,d.isRRT?"RRT Tree":"Visibility Graph",
                      d.showVisibilityGraph,d.hasVisibilityGraph);
             checkRow(w,f,bx,by+71.f,"Final Path",d.showFinalPath,d.hasFinalPath);
-            if(d.hasSearchTrace)checkRow(w,f,bx,by+102.f,"Explored Nodes",
+            if(d.hasSearchTrace)checkRow(w,f,bx,by+102.f,d.isRRT?"Added Nodes":"Explored Nodes",
                                         d.showExploredNodes,true);
         }else if(i==3){
             valueRow(w,f,bx,by+12.f,"Obstacles",std::to_string(d.obstacleCount));
-            valueRow(w,f,bx,by+39.f,"Graph Nodes",std::to_string(d.graphNodeCount));
-            valueRow(w,f,bx,by+66.f,"Graph Edges",std::to_string(d.graphEdgeCount));
+            valueRow(w,f,bx,by+39.f,d.isRRT?"Tree Nodes":"Graph Nodes",std::to_string(d.graphNodeCount));
+            valueRow(w,f,bx,by+66.f,d.isRRT?"Tree Edges":"Graph Edges",std::to_string(d.graphEdgeCount));
         }else if(i==4){
             const bool success=d.plannerStatus==PathlabPlannerStatus::PathFound;
             const sf::Color statusColor=success?sf::Color(76,224,157):MUTED;
@@ -325,10 +325,11 @@ void draw(sf::RenderWindow& w,const sf::Font& f,const PathlabUIData& d){
             valueRow(w,f,bx,by+38.f,"Path Length",shortNumber(d.pathLength)+" px");
             valueRow(w,f,bx,by+65.f,"Path Segments",std::to_string(d.pathSegments));
             valueRow(w,f,bx,by+92.f,"Nodes in Path",std::to_string(d.pathNodes));
-            valueRow(w,f,bx,by+119.f,"Nodes Expanded",std::to_string(d.nodesExpanded));
+            valueRow(w,f,bx,by+119.f,d.isRRT?"Nodes Added":"Nodes Expanded",std::to_string(d.nodesExpanded));
         }else if(i==5){
-            valueRow(w,f,bx,by+12.f,"Graph Build",shortNumber(d.graphBuildTimeMs)+" ms");
-            valueRow(w,f,bx,by+39.f,"Search",shortNumber(d.searchTimeMs)+" ms");
+            if(d.isRRT) valueRow(w,f,bx,by+12.f,"Iterations",std::to_string(d.iterations));
+            else valueRow(w,f,bx,by+12.f,"Graph Build",shortNumber(d.graphBuildTimeMs)+" ms");
+            valueRow(w,f,bx,by+39.f,d.isRRT?"RRT Run":"Search",shortNumber(d.searchTimeMs)+" ms");
             valueRow(w,f,bx,by+66.f,"Total",shortNumber(d.totalTimeMs)+" ms");
         }else {
             label(w,f,"Future phase - not implemented",bx,by+9.f,11,MUTED);

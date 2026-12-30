@@ -14,7 +14,7 @@ sf::Vector2i centerOf(const sf::FloatRect& r){
 PathlabUIData sample(){
     PathlabUIData data;
     data.sidebarVisible=true;
-    data.algorithmOptions={"BFS","Dijkstra","A*","Future"};
+    data.algorithmOptions={"BFS","Dijkstra","A*","RRT"};
     data.hasObstacles=true;
     data.hasFinalPath=true;
     data.hasVisibilityGraph=true;

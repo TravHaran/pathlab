@@ -31,7 +31,8 @@ enum class InputMode{
 enum class PlannerType{
     BFS,
     Dijkstra,
-    AStar
+    AStar,
+    RRT
 };
 
 class PathlabApp{
@@ -84,6 +85,8 @@ class PathlabApp{
         bool canRunPlanner() const;
 
         void runPlanner();
+        void runGraphPlanner();
+        void runRRT();
 
         void invalidatePlanningResult();
 
@@ -222,6 +225,8 @@ class PathlabApp{
         Graph graph;
 
         PlanningResult result;
+        std::optional<PathlabPlannerStatus> rrtStatus;
+        std::size_t rrtIterations = 0;
 
         PlannerType selectedPlanner = PlannerType::Dijkstra;
 

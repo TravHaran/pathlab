@@ -22,11 +22,7 @@ if(PATHLAB_ENABLE_WARNINGS)
     endif()
 endif()
 
-find_package(
-    SFML 3
-    REQUIRED
-    COMPONENTS Graphics Window System
-)
+option(PATHLAB_BUILD_GUI "Build SFML demos and UI tests" ON)
 
 # ---------------------------------
 # Core project libraries
@@ -66,6 +62,7 @@ target_link_libraries(
 
 add_library(
     pathlab_planners
+    src/planners/RRT.cpp
     src/planners/AStar.cpp
     src/planners/BFS.cpp
     src/planners/Dijkstra.cpp
@@ -76,6 +73,14 @@ target_include_directories(
     PUBLIC
     src
 )
+
+target_link_libraries(pathlab_planners PUBLIC pathlab_geometry)
+
+add_library(pathlab_rrt_display src/app/RRTDisplay.cpp)
+target_link_libraries(pathlab_rrt_display PUBLIC pathlab_planners)
+
+if(PATHLAB_BUILD_GUI)
+find_package(SFML 3 REQUIRED COMPONENTS Graphics Window System)
 
 add_library(
     pathlab_visualization
@@ -235,6 +240,7 @@ add_executable(
 target_link_libraries(
     demo_2e
     PRIVATE
+    pathlab_rrt_display
     pathlab_graph
     pathlab_planners
     pathlab_ui
@@ -242,6 +248,7 @@ target_link_libraries(
 )
 
 copy_pathlab_assets(demo_2e)
+endif()
 
 # ---------------------------------
 # Regression tests
@@ -331,6 +338,11 @@ target_link_libraries(
 
 add_test(NAME astar COMMAND astar_tests)
 
+add_executable(rrt_display_tests tests/rrt_display_tests.cpp)
+target_link_libraries(rrt_display_tests PRIVATE pathlab_rrt_display)
+add_test(NAME rrt_display COMMAND rrt_display_tests)
+
+if(PATHLAB_BUILD_GUI)
 add_executable(
     pathlab_ui_tests
     tests/pathlab_ui_tests.cpp
@@ -343,3 +355,4 @@ target_link_libraries(
 )
 
 add_test(NAME pathlab_ui COMMAND pathlab_ui_tests)
+endif()

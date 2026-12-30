@@ -1,4 +1,6 @@
 #include "PathlabApp.hpp"
+#include "RRTDisplay.hpp"
+#include <utility>
 
 #include "../visualization/Renderer.hpp"
 #include "../geometry/Segment.hpp"
@@ -28,10 +30,11 @@ struct PlannerOption{
     const char* name;
 };
 
-constexpr std::array<PlannerOption, 3> PLANNER_OPTIONS = {{
+constexpr std::array<PlannerOption, 4> PLANNER_OPTIONS = {{
     {PlannerType::BFS, "BFS"},
     {PlannerType::Dijkstra, "Dijkstra"},
-    {PlannerType::AStar, "A*"}
+    {PlannerType::AStar, "A*"},
+    {PlannerType::RRT, "RRT"}
 }};
 
 std::size_t getPlannerOptionIndex(PlannerType planner){
@@ -949,6 +952,12 @@ void PathlabApp::drawStartAndGoal(sf::RenderTarget& target){
 void PathlabApp::drawVisibilityGraph(sf::RenderTarget& target){
     if(!planningResultAvailable || !showVisibilityGraph) return;
 
+    if (selectedPlanner == PlannerType::RRT) {
+        // Two cached line vertices per accepted extension. Hide future branches.
+        if (playbackIndex > 0)
+            target.draw(&visibilityGraphVertices[0], 2 * playbackIndex, sf::PrimitiveType::Lines);
+        return;
+    }
     target.draw(visibilityGraphVertices);
     target.draw(visibilityNodeVertices);
 }
@@ -1002,6 +1011,20 @@ bool PathlabApp::canRunPlanner() const {
 void PathlabApp::runPlanner(){
     if(!canRunPlanner()) return;
 
+    invalidatePlanningResult();
+    if (selectedPlanner == PlannerType::RRT) {
+        runRRT();
+    } else {
+        runGraphPlanner();
+    }
+    playbackIndex = result.expandedNodeOrder.size();
+
+    planningResultAvailable = true;
+
+    rebuildPlanningRenderCache();
+}
+
+void PathlabApp::runGraphPlanner() {
     // Build visibility graph
     const auto graphBuildStart = std::chrono::steady_clock::now();
 
@@ -1017,45 +1040,15 @@ void PathlabApp::runPlanner(){
     // run shortest-path search
     const auto searchStart = std::chrono::steady_clock::now();
 
-    switch(selectedPlanner){
-        case PlannerType::BFS:{
-            const BFSResult plannerResult = bfs(graph, 0, 1);
-
-            result = {
-                plannerResult.distance,
-                plannerResult.path,
-                plannerResult.expandedNodes,
-                plannerResult.expandedNodeOrder
-            };
-
-            break;
-        }
-
-        case PlannerType::Dijkstra:{
-            const DijkstraResult plannerResult = dijkstra(graph, 0, 1);
-
-            result = {
-                plannerResult.distance,
-                plannerResult.path,
-                plannerResult.expandedNodes,
-                plannerResult.expandedNodeOrder
-            };
-
-            break;
-        }
-
-        case PlannerType::AStar:{
-            const AStarResult plannerResult = aStar(graph, 0, 1);
-
-            result = {
-                plannerResult.distance,
-                plannerResult.path,
-                plannerResult.expandedNodes,
-                plannerResult.expandedNodeOrder
-            };
-
-            break;
-        }
+    const auto record = [this](auto run) {
+        result = {run.distance, std::move(run.path), run.expandedNodes,
+                  std::move(run.expandedNodeOrder)};
+    };
+    switch (selectedPlanner) {
+        case PlannerType::BFS: record(bfs(graph, 0, 1)); break;
+        case PlannerType::Dijkstra: record(dijkstra(graph, 0, 1)); break;
+        case PlannerType::AStar: record(aStar(graph, 0, 1)); break;
+        case PlannerType::RRT: return; // dispatched separately in runPlanner
     }
 
     const auto searchEnd = std::chrono::steady_clock::now();
@@ -1063,19 +1056,52 @@ void PathlabApp::runPlanner(){
     searchTimeMs = std::chrono::duration<double, std::milli>(
         searchEnd - searchStart
     ).count();
+}
 
-    playbackPlaying = false;
+void PathlabApp::runRRT() {
+    // A fixed scene has the same sampling domain after a pan, zoom or resize.
+    Point low = *start, high = *start;
+    const auto include = [&](Point point) {
+        low.x = std::min(low.x, point.x);
+        low.y = std::min(low.y, point.y);
+        high.x = std::max(high.x, point.x);
+        high.y = std::max(high.y, point.y);
+    };
+    include(*goal);
+    for (const auto& polygon : obstacles)
+        for (Point point : polygon.vertices) include(point);
 
-    playbackActive = false;
-
-    playbackIndex = result.expandedNodeOrder.size();
-
-    planningResultAvailable = true;
-
-    rebuildPlanningRenderCache();
+    const double margin = 100.0 + clearancePreviewRadius;
+    const RRTRequest request{*start, *goal, obstacles, clearancePreviewRadius,
+                             {low.x - margin, low.y - margin},
+                             {high.x + margin, high.y + margin}};
+    const auto begin = std::chrono::steady_clock::now();
+    auto run = rrt(request);
+    searchTimeMs = std::chrono::duration<double, std::milli>(
+        std::chrono::steady_clock::now() - begin).count();
+    rrtIterations = run.iterations;
+    if (run.status == RRTStatus::NotImplemented) {
+        rrtStatus = PathlabPlannerStatus::RRTStub;
+        return;
+    }
+    if (run.status == RRTStatus::InvalidInput) {
+        rrtStatus = PathlabPlannerStatus::InvalidInput;
+        return;
+    }
+    RRTDisplay display;
+    if (!prepareRRTDisplay(request, run, display)) {
+        rrtStatus = PathlabPlannerStatus::InvalidTree;
+        return;
+    }
+    rrtStatus = run.status == RRTStatus::Found
+        ? PathlabPlannerStatus::PathFound : PathlabPlannerStatus::BudgetExhausted;
+    graph = std::move(display.tree);
+    result = {display.length, std::move(run.path), display.order.size(), std::move(display.order)};
 }
 
 void PathlabApp::invalidatePlanningResult(){
+    rrtStatus.reset();
+    rrtIterations = 0;
     worldBackdropDirty = true;
 
     graph.nodes.clear();
@@ -1148,6 +1174,8 @@ PathlabUIData PathlabApp::buildUIData() const
     data.sidebarScrollOffset = sidebarScrollOffset;
     data.clearancePreviewRadius = clearancePreviewRadius;
     data.showClearancePreview = showClearancePreview;
+    data.isRRT = selectedPlanner == PlannerType::RRT;
+    data.iterations = rrtIterations;
     data.canRunPlanner = canRunPlanner();
 
     if(!start.has_value() && !goal.has_value()){
@@ -1165,6 +1193,9 @@ PathlabUIData PathlabApp::buildUIData() const
     else if(!planningResultAvailable){
         data.plannerStatus =
             PathlabPlannerStatus::Ready;
+    }
+    else if(rrtStatus){
+        data.plannerStatus = *rrtStatus;
     }
     else if(result.path.empty()){
         data.plannerStatus =

@@ -6,8 +6,6 @@
 #include <cmath>
 #include <iostream>
 #include <string>
-#include <iomanip>
-#include <sstream>
 
 namespace{
 
@@ -382,38 +380,6 @@ void drawStepIcon(
     window.draw(stepBar);
 }
 
-void drawChevron(
-    sf::RenderWindow& window,
-    const sf::Vector2f& center,
-    bool pointsUp,
-    const sf::Color& color
-){
-    const float direction = pointsUp ? -1.0f : 1.0f;
-
-    sf::VertexArray chevron(sf::PrimitiveType::LineStrip);
-
-    chevron.append(
-        sf::Vertex{
-            center + sf::Vector2f(-4.0f, -2.0f * direction),
-            color
-        }
-    );
-    chevron.append(
-        sf::Vertex{
-            center + sf::Vector2f(0.0f, 2.0f * direction),
-            color
-        }
-    );
-    chevron.append(
-        sf::Vertex{
-            center + sf::Vector2f(4.0f, -2.0f * direction),
-            color
-        }
-    );
-
-    window.draw(chevron);
-}
-
 void drawHorizontalChevron(
     sf::RenderWindow& window,
     const sf::Vector2f& center,
@@ -462,14 +428,6 @@ void drawText(
     window.draw(label);
 }
 
-std::string formatDouble(double value, int precision = 2){
-    std::ostringstream stream;
-
-    stream << std::fixed << std::setprecision(precision)<< value;
-
-    return stream.str();
-}
-
 void drawDivider(sf::RenderWindow& window, float x, float y, float width){
     sf::RectangleShape divider(sf::Vector2f(width, 1.0f));
 
@@ -478,201 +436,6 @@ void drawDivider(sf::RenderWindow& window, float x, float y, float width){
     divider.setFillColor(BORDER);
 
     window.draw(divider);
-}
-
-void drawSectionHeading(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::string& text,
-    float x,
-    float y
-){
-    drawText(
-        window,
-        font,
-        text,
-        x,
-        y,
-        11,
-        TEXT_MUTED
-    );
-}
-
-void drawValueRow(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::string& label,
-    const std::string& value,
-    float panelX,
-    float y
-){
-    drawText(
-        window,
-        font,
-        label,
-        panelX + 20.0f,
-        y,
-        12,
-        TEXT_SECONDARY
-    );
-
-    sf::Text valueText(font);
-
-    valueText.setString(value);
-
-    valueText.setCharacterSize(12);
-
-    valueText.setFillColor(TEXT_PRIMARY);
-
-    const sf::FloatRect bounds = valueText.getLocalBounds();
-
-    valueText.setPosition(
-        sf::Vector2f(
-            panelX + PATHLAB_SIDE_PANEL_WIDTH - 20.0f - bounds.size.x,
-            y
-        )
-    );
-
-    window.draw(valueText);
-}
-
-// =====================================
-// Checkbox-style visualization row
-// =====================================
-
-void drawCheckboxRow(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::string& label,
-    bool checked,
-    bool enabled,
-    float panelX,
-    float y,
-    const sf::Color& previewColor
-){
-    const sf::FloatRect rowBounds(
-        sf::Vector2f(panelX + 14.0f, y - 3.0f),
-        sf::Vector2f(PATHLAB_SIDE_PANEL_WIDTH - 28.0f, 21.0f)
-    );
-
-    const sf::Vector2i mousePosition =
-        sf::Mouse::getPosition(window);
-
-    const bool hovered =
-        enabled
-        &&
-        containsPoint(rowBounds, mousePosition);
-
-    const bool visiblyChecked = enabled && checked;
-
-    if(hovered){
-        drawRoundedSurface(
-            window,
-            rowBounds,
-            COMPACT_CONTROL_RADIUS,
-            sf::Color(255, 255, 255, 8),
-            sf::Color::Transparent,
-            0.0f
-        );
-    }
-
-    const float checkboxX =
-        panelX + 20.0f;
-
-    const float checkboxY =
-        y + 1.0f;
-
-
-    const sf::FloatRect checkboxBounds(
-        sf::Vector2f(checkboxX, checkboxY),
-        sf::Vector2f(14.0f, 14.0f)
-    );
-
-    drawRoundedSurface(
-        window,
-        checkboxBounds,
-        3.0f,
-        !enabled
-            ? sf::Color(27, 30, 36)
-            : visiblyChecked
-            ? ACCENT
-            : hovered
-                ? CONTROL_HOVER
-                : CONTROL,
-        !enabled
-            ? sf::Color(42, 46, 55)
-            : visiblyChecked
-            ? ACCENT
-            : hovered
-                ? sf::Color(78, 86, 101)
-                : BORDER
-    );
-
-
-    if(visiblyChecked){
-        sf::VertexArray checkmark(sf::PrimitiveType::LineStrip);
-
-        checkmark.append(
-            sf::Vertex{
-                sf::Vector2f(checkboxX + 3.0f, checkboxY + 7.0f),
-                sf::Color::White
-            }
-        );
-        checkmark.append(
-            sf::Vertex{
-                sf::Vector2f(checkboxX + 6.0f, checkboxY + 10.0f),
-                sf::Color::White
-            }
-        );
-        checkmark.append(
-            sf::Vertex{
-                sf::Vector2f(checkboxX + 11.0f, checkboxY + 4.0f),
-                sf::Color::White
-            }
-        );
-
-        window.draw(checkmark);
-    }
-
-
-    drawText(
-        window,
-        font,
-        label,
-        panelX + 44.0f,
-        y,
-        12,
-        !enabled
-            ? TEXT_MUTED
-            : hovered
-                ? TEXT_PRIMARY
-                : TEXT_SECONDARY
-    );
-
-
-    sf::CircleShape preview(
-        4.0f
-    );
-
-    preview.setFillColor(
-        enabled
-            ? previewColor
-            : sf::Color(74, 79, 89)
-    );
-
-    preview.setPosition(
-        sf::Vector2f(
-            panelX
-                + PATHLAB_SIDE_PANEL_WIDTH
-                - 28.0f,
-
-            y + 4.0f
-        )
-    );
-
-    window.draw(
-        preview
-    );
 }
 
 // =====================================
@@ -693,6 +456,10 @@ const char* getPlannerStatusText(PathlabPlannerStatus status){
         case PathlabPlannerStatus::Ready:
             return "Ready";
 
+        case PathlabPlannerStatus::RRTStub: return "RRT not implemented";
+        case PathlabPlannerStatus::InvalidInput: return "Invalid input";
+        case PathlabPlannerStatus::InvalidTree: return "Invalid RRT result";
+        case PathlabPlannerStatus::BudgetExhausted: return "Budget exhausted";
         case PathlabPlannerStatus::NoPath:
             return "No Path";
 
@@ -709,6 +476,11 @@ sf::Color getPlannerStatusColor(PathlabPlannerStatus status){
         case PathlabPlannerStatus::PathFound:
             return sf::Color(82, 181, 119);
 
+        case PathlabPlannerStatus::RRTStub:
+        case PathlabPlannerStatus::BudgetExhausted:
+            return sf::Color(247, 166, 111);
+        case PathlabPlannerStatus::InvalidInput:
+        case PathlabPlannerStatus::InvalidTree:
         case PathlabPlannerStatus::NoPath:
             return sf::Color(220, 116, 101);
 
@@ -719,248 +491,6 @@ sf::Color getPlannerStatusColor(PathlabPlannerStatus status){
     }
 
     return TEXT_MUTED;
-}
-
-void drawStatusBadge(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    PathlabPlannerStatus status,
-    float panelX,
-    float y
-){
-    const sf::Color statusColor = getPlannerStatusColor(status);
-
-
-    sf::CircleShape indicator(
-        4.0f
-    );
-
-    indicator.setFillColor(
-        statusColor
-    );
-
-    indicator.setPosition(
-        sf::Vector2f(
-            panelX + 20.0f,
-            y + 5.0f
-        )
-    );
-
-    window.draw(
-        indicator
-    );
-
-
-    drawText(
-        window,
-        font,
-        getPlannerStatusText(status),
-        panelX + 36.0f,
-        y,
-        12,
-        statusColor
-    );
-}
-
-// =====================================
-// Algorithm selector
-// =====================================
-
-const std::string& getSelectedAlgorithmName(
-    const PathlabUIData& data
-){
-    static const std::string emptyName;
-
-    if(data.selectedAlgorithmIndex >= data.algorithmOptions.size()){
-        return emptyName;
-    }
-
-    return data.algorithmOptions[data.selectedAlgorithmIndex];
-}
-
-void drawAlgorithmSelector(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::string& algorithm,
-    bool dropdownOpen,
-    float panelX,
-    float y
-){
-    drawText(
-        window,
-        font,
-        "Algorithm",
-        panelX + 20.0f,
-        y,
-        11,
-        TEXT_MUTED
-    );
-
-
-    const sf::FloatRect bounds =
-        getAlgorithmSelectorBounds(
-            window.getSize()
-        );
-
-
-    const sf::Vector2i mousePosition =
-        sf::Mouse::getPosition(
-            window
-        );
-
-
-    const bool hovered =
-        containsPoint(
-            bounds,
-            mousePosition
-        );
-
-    const bool pressed =
-        hovered
-        &&
-        sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
-
-    drawRoundedSurface(
-        window,
-        bounds,
-        CONTROL_RADIUS,
-        getControlFill(hovered, pressed),
-        dropdownOpen
-            ? ACCENT
-            : BORDER
-    );
-
-
-    drawText(
-        window,
-        font,
-        algorithm,
-        bounds.position.x + CONTROL_HORIZONTAL_PADDING,
-        bounds.position.y + 7.0f,
-        12,
-        TEXT_PRIMARY
-    );
-
-    drawChevron(
-        window,
-        sf::Vector2f(
-            bounds.position.x + bounds.size.x - 16.0f,
-            bounds.position.y + bounds.size.y / 2.0f
-        ),
-        dropdownOpen,
-        hovered
-            ? TEXT_PRIMARY
-            : TEXT_SECONDARY
-    );
-}
-
-void drawAlgorithmDropdown(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    const std::vector<std::string>& options,
-    std::size_t selectedAlgorithmIndex
-){
-    const sf::Vector2i mousePosition =
-        sf::Mouse::getPosition(
-            window
-        );
-
-    const sf::FloatRect firstOptionBounds =
-        getAlgorithmOptionBounds(window.getSize(), 0);
-
-    const sf::FloatRect menuBounds(
-        firstOptionBounds.position,
-        sf::Vector2f(
-            firstOptionBounds.size.x,
-            firstOptionBounds.size.y * static_cast<float>(options.size())
-        )
-    );
-
-    drawRoundedSurface(
-        window,
-        menuBounds,
-        CONTROL_RADIUS,
-        sf::Color(29, 33, 41, 250),
-        BORDER
-    );
-
-
-    for(std::size_t i = 0; i < options.size(); ++i){
-
-        const sf::FloatRect bounds =
-            getAlgorithmOptionBounds(
-                window.getSize(),
-                i
-            );
-
-
-        const bool hovered =
-            containsPoint(
-                bounds,
-                mousePosition
-            );
-
-        const bool selected =
-            i == selectedAlgorithmIndex;
-
-        if(hovered || selected){
-            const sf::FloatRect highlightBounds(
-                bounds.position + sf::Vector2f(4.0f, 3.0f),
-                bounds.size - sf::Vector2f(8.0f, 6.0f)
-            );
-
-            drawRoundedSurface(
-                window,
-                highlightBounds,
-                COMPACT_CONTROL_RADIUS,
-                hovered
-                    ? CONTROL_HOVER
-                    : sf::Color(ACCENT.r, ACCENT.g, ACCENT.b, 24),
-                sf::Color::Transparent,
-                0.0f
-            );
-        }
-
-
-        const sf::Color textColor =
-            selected
-                ? ACCENT
-                : TEXT_PRIMARY;
-
-
-        drawText(
-            window,
-            font,
-            options[i],
-            bounds.position.x + CONTROL_HORIZONTAL_PADDING,
-            bounds.position.y + 7.0f,
-            12,
-            textColor
-        );
-
-        if(selected){
-            sf::CircleShape selectedIndicator(3.0f);
-
-            selectedIndicator.setFillColor(ACCENT);
-            selectedIndicator.setPosition(
-                sf::Vector2f(
-                    bounds.position.x + bounds.size.x - 18.0f,
-                    bounds.position.y + 13.0f
-                )
-            );
-
-            window.draw(selectedIndicator);
-        }
-
-        if(i + 1 < options.size()){
-            drawDivider(
-                window,
-                bounds.position.x + 8.0f,
-                bounds.position.y + bounds.size.y,
-                bounds.size.x - 16.0f
-            );
-        }
-    }
 }
 
 // =====================================
@@ -1170,7 +700,7 @@ void drawPlaybackDock(
     drawText(
         window,
         font,
-        "SEARCH PLAYBACK",
+        data.isRRT ? "TREE GROWTH" : "SEARCH PLAYBACK",
         dock.position.x + dock.size.x - 111.0f,
         dock.position.y + 20.0f,
         9,
@@ -1256,90 +786,6 @@ void drawPlaybackDock(
     );
 
     window.draw(progressText);
-}
-
-// =====================================
-// Run planner button
-// =====================================
-
-void drawRunPlannerButton(
-    sf::RenderWindow& window,
-    const sf::Font& font,
-    bool enabled
-){
-    const sf::FloatRect bounds = getRunPlannerButtonBounds(window.getSize());
-
-    const sf::Vector2i mousePosition = sf::Mouse::getPosition(window);
-
-    const bool hovered = enabled && containsPoint(bounds, mousePosition);
-
-    const bool pressed =
-        enabled
-        &&
-        hovered
-        &&
-        sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
-
-    drawRoundedSurface(
-        window,
-        bounds,
-        8.0f,
-        enabled
-            ? getControlFill(hovered, pressed, true)
-            : sf::Color(31, 35, 43),
-        enabled
-            ? hovered
-                ? sf::Color(ACCENT_HOVER.r, ACCENT_HOVER.g, ACCENT_HOVER.b, 210)
-                : sf::Color(ACCENT_HOVER.r, ACCENT_HOVER.g, ACCENT_HOVER.b, 120)
-            : BORDER
-    );
-
-
-    sf::Text buttonText(font);
-
-    buttonText.setString("RUN PLANNER");
-    buttonText.setCharacterSize(12);
-    const sf::Color contentColor =
-        enabled ? sf::Color::White : TEXT_MUTED;
-
-    buttonText.setFillColor(contentColor);
-
-    const sf::FloatRect textBounds =
-        buttonText.getLocalBounds();
-
-    constexpr float iconWidth = 10.0f;
-    constexpr float iconGap = 10.0f;
-
-    const float contentWidth =
-        iconWidth + iconGap + textBounds.size.x;
-
-    const float contentX =
-        bounds.position.x
-        + (bounds.size.x - contentWidth) / 2.0f;
-
-    drawPlayIcon(
-        window,
-        sf::Vector2f(
-            contentX + iconWidth / 2.0f,
-            bounds.position.y + bounds.size.y / 2.0f
-        ),
-        contentColor
-    );
-
-    buttonText.setPosition(
-        sf::Vector2f(
-            contentX
-                + iconWidth
-                + iconGap
-                - textBounds.position.x,
-            bounds.position.y
-                + (bounds.size.y - textBounds.size.y) / 2.0f
-                - textBounds.position.y
-                - 1.0f
-        )
-    );
-
-    window.draw(buttonText);
 }
 
 // =====================================
@@ -2137,7 +1583,7 @@ void drawHelpOverlay(
     );
     rightY += 26.0f;
 
-    drawHelpControlRow(window, font, "V", "Toggle visibility graph", rightColumnX, rightY);
+    drawHelpControlRow(window, font, "V", "Toggle graph or tree", rightColumnX, rightY);
     rightY += rowSpacing;
     drawHelpControlRow(window, font, "SIDEBAR", "Toggle obstacles or final path", rightColumnX, rightY);
     rightY += rowSpacing;
@@ -2151,9 +1597,9 @@ void drawHelpOverlay(
 
     drawHelpControlRow(window, font, "RESET", "Return trace to the beginning", rightColumnX, rightY);
     rightY += rowSpacing;
-    drawHelpControlRow(window, font, "PLAY / PAUSE", "Animate or pause expansions", rightColumnX, rightY);
+    drawHelpControlRow(window, font, "PLAY / PAUSE", "Animate or pause playback", rightColumnX, rightY);
     rightY += rowSpacing;
-    drawHelpControlRow(window, font, "STEP", "Advance one expansion", rightColumnX, rightY);
+    drawHelpControlRow(window, font, "STEP", "Advance one search or tree step", rightColumnX, rightY);
     rightY += rowSpacing;
     drawHelpControlRow(window, font, "SPEED", "Cycle 0.25x through 4x", rightColumnX, rightY);
     rightY += rowSpacing + sectionGap;
@@ -2174,7 +1620,7 @@ void drawHelpOverlay(
     drawHelpLegendItem(
         window,
         font,
-        "Current expansion",
+        "Current node",
         sf::Color(34, 211, 238),
         rightColumnX,
         rightY
