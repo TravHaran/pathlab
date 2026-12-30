@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iostream>
 #include <string>
 
 namespace{
@@ -1627,20 +1626,6 @@ void drawHelpOverlay(
     );
 }
 
-}
-
-bool loadPathlabFont(sf::Font& font){
-    if(!font.openFromFile(
-        "assets/fonts/InterVariable.ttf"
-    )){
-        std::cerr
-            << "Failed to load PATHLAB font."
-            << std::endl;
-
-        return false;
-    }
-
-    return true;
 }
 
 void drawPathlabUI(

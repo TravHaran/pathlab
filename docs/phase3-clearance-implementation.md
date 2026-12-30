@@ -63,7 +63,7 @@ Build and run on macOS:
 git fetch origin
 git switch feature/geometric-clearance
 git pull --ff-only origin feature/geometric-clearance
-./run.sh demo_2e
+./run.sh
 ```
 
 The GitHub macOS CI workflow builds all demo and test targets and runs CTest.
@@ -75,7 +75,7 @@ cmake --build build-release --target clearance_tests offset_waypoint_tests clear
 ctest --test-dir build-release -R '^(clearance|offset_waypoints|clearance_graph)$' --output-on-failure
 ```
 
-Manually check the following in `demo_2e`:
+Manually check the following in `pathlab`:
 
 1. With clearance **0**, existing routes behave as in `main`.
 2. Put a square between start and goal, set radius **20**, and run

@@ -1,4 +1,4 @@
-name: Clearance UI integration
+name: PathLab build and tests
 on:
   push:
     branches: [feature/phase3-clearance-visualization]
@@ -16,7 +16,9 @@ jobs:
       - name: Configure
         run: cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug
       - name: Build PATHLAB
-        run: cmake --build build-ci --target demo_2e --parallel 4
+        run: cmake --build build-ci --target pathlab --parallel 4
+      - name: Build optional demos
+        run: cmake --build build-ci --target pathlab_demos --parallel 4
       - name: Build and run regressions
         run: |
           cmake --build build-ci --parallel 4

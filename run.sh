@@ -1,20 +1,21 @@
 #!/bin/bash
+set -euo pipefail
 
-set -e # the script stops immediately if something fails
+root="$(cd "$(dirname "$0")" && pwd)"
+build="$root/build-release"
+target="${1:-pathlab}"
 
-PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
-BUILD_DIR="$PROJECT_ROOT/build-release"
+case "$target" in
+    pathlab|demo_1[abc]|demo_2[abcd]) ;;
+    *) echo "Usage: ./run.sh [pathlab|demo_1a..demo_1c|demo_2a..demo_2d]" >&2; exit 2 ;;
+esac
 
-if [ -z "$1" ]; then
-    echo "Usage: ./run.sh <demo>"
-    echo "Example: ./run.sh demo_1a"
-    exit 1
+cmake -S "$root" -B "$build" -DCMAKE_BUILD_TYPE=Release -DPATHLAB_BUILD_GUI=ON -DBUILD_TESTING=OFF
+cmake --build "$build" --config Release --target "$target"
+
+# The historical demos still read fonts relative to their working directory.
+if grep -q '^CMAKE_CONFIGURATION_TYPES:' "$build/CMakeCache.txt"; then
+    build="$build/Release"
 fi
-
-DEMO_TARGET="$1"
-
-cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release
-cmake --build "$BUILD_DIR" --target "$DEMO_TARGET"
-
-cd "$BUILD_DIR"
-./"$DEMO_TARGET"
+cd "$build"
+exec "./$target"

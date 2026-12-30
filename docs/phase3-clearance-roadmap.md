@@ -1,10 +1,10 @@
 # Phase 3.1 — Obstacle-clearance geometry (incremental track)
 
-This branch intentionally diverges from the experimental `feature/clearance-geometry` proof-of-concept. Start from `main`, keep `demo_2e` as the baseline, and build geometric feasibility before footstep planning.
+This branch intentionally diverges from the experimental `feature/clearance-geometry` proof-of-concept. Start from `main`, keep `pathlab` as the baseline, and build geometric feasibility before footstep planning.
 
 ## Completed here: integrated scrollable sidebar (frontend only)
 
-Run `./run.sh demo_2e`, then choose **Load Demo**.
+Run `./run.sh`, then choose **Load Demo**.
 
 - The **Run Planner** button now stays fixed at the **top** of the sidebar.
 - Scroll the sidebar with the mouse wheel or trackpad. Scrolling over the sidebar no longer zooms the world canvas.
@@ -17,7 +17,7 @@ Run `./run.sh demo_2e`, then choose **Load Demo**.
 
 UI source: `src/ui/PathlabSidebar.cpp` and `src/ui/PathlabSidebar.hpp` contain the shared layout, section geometry, clipping, and hit-testing. `src/app/PathlabApp.cpp` holds UI state and wheel/slider events. Regression tests exercise scrolling, collapsible sections, run-button placement, and algorithm selection.
 
-Because world coordinates in `demo_2e` are display-scaled values rather than physical metres, don't interpret 20 world units as 20 metres. Decide and document an explicit world-to-metre scale before implementing the biped.
+Because world coordinates in `pathlab` are display-scaled values rather than physical metres, don't interpret 20 world units as 20 metres. Decide and document an explicit world-to-metre scale before implementing the biped.
 
 ## Student-owned backend implementation order
 

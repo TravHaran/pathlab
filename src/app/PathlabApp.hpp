@@ -2,6 +2,7 @@
 
 #include <SFML/Graphics.hpp>
 
+#include <filesystem>
 #include <optional>
 #include <array>
 #include <vector>
@@ -37,7 +38,7 @@ enum class PlannerType{
 
 class PathlabApp{
     public:
-        PathlabApp();
+        explicit PathlabApp(const std::filesystem::path& assets);
         void run();
     
     private:
@@ -120,7 +121,7 @@ class PathlabApp{
 
         void drawPath(sf::RenderTarget& target);
 
-        void initializeGlassBackdrop();
+        void initializeGlassBackdrop(const std::filesystem::path& shader);
 
         bool resizeGlassRenderTargets();
 

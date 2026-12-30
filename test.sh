@@ -12,7 +12,7 @@ esac
 cmake \
     -S "$PROJECT_ROOT" \
     -B "$BUILD_DIR" \
-    -DPATHLAB_BUILD_GUI="$GUI" -DCMAKE_BUILD_TYPE=Debug
+    -DBUILD_TESTING=ON -DPATHLAB_BUILD_GUI="$GUI" -DCMAKE_BUILD_TYPE=Debug
 
 cmake --build "$BUILD_DIR"
 

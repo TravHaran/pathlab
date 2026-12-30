@@ -51,7 +51,7 @@ toward the limit. A long call blocks the window until it returns.
 
 From the repository root with CMake and C++17 installed, run
 `./test.sh --core` for the SFML-free suite. With SFML 3 installed,
-run `./test.sh` and `./run.sh demo_2e`. The display tests use hand-built
+run `./test.sh` and `./run.sh`. The display tests use hand-built
 trees. They do not measure solver correctness.
 
 Add solver tests in a separate executable linked to `pathlab_planners`.

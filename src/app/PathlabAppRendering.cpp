@@ -198,7 +198,7 @@ void PathlabApp::initializeViews(){
     resetCanvasView();
 }
 
-void PathlabApp::initializeGlassBackdrop(){
+void PathlabApp::initializeGlassBackdrop(const std::filesystem::path& shader){
     if(!sf::Shader::isAvailable()){
         std::cerr
             << "PATHLAB glass blur unavailable: shaders are not supported."
@@ -208,7 +208,7 @@ void PathlabApp::initializeGlassBackdrop(){
     }
 
     if(!gaussianBlurShader.loadFromFile(
-        "assets/shaders/gaussian_blur.frag",
+        shader,
         sf::Shader::Type::Fragment
     )){
         std::cerr

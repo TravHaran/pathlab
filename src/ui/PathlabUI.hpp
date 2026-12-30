@@ -126,7 +126,6 @@ struct PathlabGlassBackdrop{
     sf::Vector2u sourceWindowSize;
 };
 
-bool loadPathlabFont(sf::Font& font);
 
 void drawPathlabUI(
     sf::RenderWindow& window, 

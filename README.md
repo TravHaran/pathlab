@@ -22,7 +22,7 @@ computed paths, metrics, and search playback](assets/media/pathlab-demo.gif)
 
 The animation shows the deterministic comparison scene, visibility graph,
 planner selection, path and expansion metrics, and search playback available
-in `demo_2e`.
+in the `pathlab` application.
 
 ## Project Motivation
 
@@ -94,7 +94,7 @@ should be read as implemented.
 
 ## PATHLAB
 
-PATHLAB is the current primary application (`demo_2e`). It provides an
+The `pathlab` executable provides an
 interactive canvas for constructing polygonal scenes, placing start and goal
 positions, selecting BFS, Dijkstra, or A*, and running the planner.
 
@@ -171,15 +171,31 @@ On macOS with Homebrew, the dependencies can be installed with:
 brew install cmake sfml
 ```
 
-Use the repository's runner to configure a Release build in `build-release/`,
-build one target, and launch it:
+Launch the desktop application from the repository root with:
 
 ```bash
-./run.sh demo_2e
+./run.sh
 ```
 
-The script requires a target name; running `./run.sh` without one only prints
-usage information. Available demo targets are:
+The script builds the `pathlab` target in Release mode and launches it.
+To use CMake directly with a single-configuration generator:
+
+```bash
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+cmake --build build-release --target pathlab
+./build-release/pathlab
+```
+
+The entry point in [src/main.cpp](src/main.cpp) locates the runtime assets,
+creates `PathlabApp` and reports startup failures. The application owns the
+event loop. Algorithms live in the planning libraries and can be tested
+without a window.
+
+### Optional milestone demos
+
+Run an individual example with `./run.sh demo_2d` or build all seven with
+`cmake --build build-release --target pathlab_demos`. The application build
+skips the demos and their legacy panel.
 
 | Target | Milestone |
 | --- | --- |
@@ -190,7 +206,6 @@ usage information. Available demo targets are:
 | `demo_2b` | Dijkstra on a visibility graph |
 | `demo_2c` | Interactive Dijkstra planner |
 | `demo_2d` | Interactive Dijkstra/A* comparison |
-| `demo_2e` | PATHLAB |
 
 ## Tests
 
@@ -210,13 +225,14 @@ build directory with `ctest --output-on-failure`.
 | Path | Responsibility |
 | --- | --- |
 | `assets/` | Runtime fonts, the Gaussian backdrop-blur shader, and README media |
+| `src/main.cpp` | Desktop application entry point |
 | `src/geometry/` | Geometry types, predicates, collision logic, and polygon triangulation |
 | `src/graph/` | Graph representation and visibility-graph construction |
 | `src/planners/` | BFS, Dijkstra, and A* search implementations |
 | `src/visualization/` | Reusable SFML drawing helpers and legacy demo panels |
 | `src/ui/` | PATHLAB interface layout, drawing, and hit testing |
 | `src/app/` | PATHLAB application state, input, planning orchestration, playback, camera, and rendering |
-| `demos/` | Executable milestones from foundational geometry through PATHLAB |
+| `demos/` | Optional geometry and graph planning examples |
 | `tests/` | Lightweight assert-based regression tests |
 | `theory/` | LaTeX notes that develop the geometry and planning concepts alongside the code |
 

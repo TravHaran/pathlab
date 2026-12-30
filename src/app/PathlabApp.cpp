@@ -1,5 +1,6 @@
 #include "PathlabApp.hpp"
 #include "RRTDisplay.hpp"
+#include <stdexcept>
 #include <utility>
 
 #include "../visualization/Renderer.hpp"
@@ -146,7 +147,7 @@ void drawEndpointMarker(
 
 }
 
-PathlabApp::PathlabApp() : window(
+PathlabApp::PathlabApp(const std::filesystem::path& assets) : window(
     sf::VideoMode({1200, 800}),
     "PATHLAB - Path Planning Visualizer"
 ){
@@ -158,11 +159,11 @@ PathlabApp::PathlabApp() : window(
 
     updatePlaybackInterval();
 
-    if(!loadPathlabFont(uiFont)) window.close();
-
-    if(window.isOpen()){
-        initializeGlassBackdrop();
+    const auto font = assets / "fonts" / "InterVariable.ttf";
+    if (!uiFont.openFromFile(font)) {
+        throw std::runtime_error("Failed to load font " + font.string());
     }
+    initializeGlassBackdrop(assets / "shaders" / "gaussian_blur.frag");
 }
 
 void PathlabApp::run(){

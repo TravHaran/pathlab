@@ -106,13 +106,14 @@ Completed:
 - Contextual control availability and truthful planner-status feedback
 - Deterministic four-obstacle showcase scene for demos and planner comparison
 
-Current demos:
+Launch the `pathlab` application with `./run.sh`. Its entry point is `src/main.cpp`.
+
+Optional demos:
 
 - `demo_2a` — Visibility graph
 - `demo_2b` — Dijkstra on a visibility graph
 - `demo_2c` — Interactive Dijkstra planning sandbox
 - `demo_2d` — Interactive Dijkstra / A* comparison
-- `demo_2e` — PATHLAB interactive BFS / Dijkstra / A* planning visualizer
 
 Next major milestone:
 
@@ -246,7 +247,7 @@ Important evaluation criteria will eventually include:
 # 3. Current Repository Structure
 
 ```text
-geometric-motion-planning/
+pathlab/
 ├── README.md
 ├── PROJECT_STATE.md
 ├── CMakeLists.txt
@@ -263,6 +264,8 @@ geometric-motion-planning/
 │   ├── sections/
 │   └── figures/
 ├── src/
+│   ├── main.cpp
+│   ├── CMakeLists.txt
 │   ├── geometry/
 │   ├── graph/
 │   ├── planners/
